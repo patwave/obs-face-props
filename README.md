@@ -4,33 +4,78 @@ Des lunettes, un chapeau ou d'autres accessoires qui suivent le visage, sous for
 La détection du visage (MediaPipe Face Landmarker) tourne dans la page, sans plugin OBS.
 La page charge MediaPipe et son modèle depuis Internet au démarrage.
 
-## Lancer
+## Utilisation : rien à installer
+
+La page est en ligne : **https://patwave.github.io/obs-face-props/**
+
+### 1. Lancer OBS avec la caméra autorisée
+
+Une source Navigateur d'OBS n'a accès à la caméra que si OBS a été lancé avec l'option `--enable-media-stream`.
+Sans elle, la page affiche en orange « caméra refusée ». Les lanceurs ci-dessous ajoutent l'option pour toi.
+**Quitte d'abord complètement OBS** : une option n'est prise en compte qu'au démarrage.
+
+**Mac** : télécharge [lancer-obs-mac.zip](https://patwave.github.io/obs-face-props/launchers/lancer-obs-mac.zip),
+ouvre-le, et range *Lancer OBS Face Props* dans Applications ou dans le Dock. Lance ensuite OBS **avec lui**, pas avec l'icône d'OBS.
+- La première fois, macOS bloque l'app parce qu'elle vient d'Internet. Va dans *Réglages Système → Confidentialité et sécurité*,
+  descends jusqu'au message sur « Lancer OBS Face Props » et clique sur **Ouvrir quand même**. Sur les macOS antérieurs à 15 :
+  clic droit sur l'app → *Ouvrir* → *Ouvrir*.
+- Équivalent à la main, dans le Terminal : `open -a OBS --args --enable-media-stream`
+
+**Windows** : deux possibilités.
+- *La plus simple, réglée une fois pour toutes* : clic droit sur le raccourci d'OBS (Bureau ou menu Démarrer → *Ouvrir l'emplacement du fichier*)
+  → *Propriétés* → champ **Cible**. Ajoute ` --enable-media-stream` **après** les guillemets, par exemple :
+  `"C:\Program Files\obs-studio\bin\64bit\obs64.exe" --enable-media-stream` → *OK*.
+  Ensuite, lance OBS avec ce raccourci, comme d'habitude.
+- *Ou* télécharge [lancer-obs-windows.bat](https://patwave.github.io/obs-face-props/launchers/lancer-obs-windows.bat)
+  et double-clique dessus. Si Windows affiche « Windows a protégé votre ordinateur », clique sur *Informations complémentaires* → *Exécuter quand même*.
+  Le fichier cherche OBS dans `Program Files`.
+
+### 2. Préparer l'image d'entrée (caméra virtuelle)
+
+1. Crée une scène, par exemple « Entrée visage », avec la webcam ou la vidéo sur laquelle poser les accessoires.
+2. Panneau *Commandes* → **⚙** à côté de *Démarrer la caméra virtuelle* → type **Scène** → « Entrée visage ».
+3. **Démarrer la caméra virtuelle**. Sur Mac, la première fois, il faut autoriser l'extension caméra d'OBS dans
+   *Réglages Système → Général → Ouverture et extensions → Extensions de caméra*.
+
+Tu peux aussi brancher la page directement sur une webcam, sans caméra virtuelle : choisis-la dans le panneau.
+
+### 3. Ajouter la page dans OBS
+
+1. Ouvre https://patwave.github.io/obs-face-props/ dans Chrome, choisis la source (« OBS Virtual Camera »),
+   le rendu et les accessoires, puis copie l'**URL affichée en bas du panneau**.
+2. Dans la scène principale : *Sources → + → Navigateur*, colle l'URL, règle largeur et hauteur sur la résolution
+   de la vidéo (par ex. 1920 × 1080), puis clic droit → *Transformer → Adapter à l'écran*.
+3. Ne mets **pas** cette source dans « Entrée visage », sinon la page se filme en boucle.
+
+Rendu **Vidéo + accessoires** : la source suffit. Rendu **Accessoires seuls** : place la source *au-dessus* de la vidéo d'origine,
+avec exactement la même taille et la même position.
+
+Pour régler la page dans OBS : clic droit sur la source → *Interagir*, puis touche **H** pour afficher le panneau.
+
+### Si la caméra reste refusée
+
+Dernier recours, sans aucune option de lancement : laisse la page ouverte dans **Chrome** (rendu « Vidéo + accessoires », panneau masqué avec **H**),
+et ajoute dans OBS une *Capture de fenêtre* de Chrome. Recadre la barre d'adresse avec Alt + glisser le bord de la source.
+Chrome doit rester ouvert, sans être réduit.
+
+### Dépannage
+
+| Symptôme | Cause / solution |
+|----------|------------------|
+| Tout noir, message orange « caméra refusée » | OBS n'a pas été lancé avec `--enable-media-stream` (voir étape 1) |
+| « périphérique « OBS » introuvable » | la caméra virtuelle n'est pas démarrée |
+| L'image est là, mais pas d'accessoires | ajoute `&debug=1` à l'URL : « visages : 0 » veut dire que le visage n'est pas détecté (lumière, visage trop petit ou de profil) |
+| Les changements n'apparaissent pas | propriétés de la source → *Actualiser le cache de la page actuelle*, ou change `&v=1` → `&v=2` dans l'URL |
+
+## Développement local
 
 ```sh
 ./serve.sh          # → http://localhost:8000/
 ```
 
-Ouvre l'adresse dans Chrome : un panneau permet de choisir la source, le rendu et les accessoires, puis
-affiche l'**URL à coller dans OBS**.
-
-Dans OBS : *Sources → + → Navigateur*, colle l'URL, et règle largeur et hauteur sur la résolution de la vidéo
-(par ex. 1280 × 720). Pour régler la page dans OBS : clic droit → *Interagir*, puis touche **H** pour afficher le panneau.
-
-## Sources
-
-| `src`    | Quoi | Remarque |
-|----------|------|----------|
-| `webcam` | une caméra, y compris **la caméra virtuelle d'OBS** (`device=OBS`) | dans OBS, lancer OBS avec `--enable-media-stream` (voir plus bas) |
-| `file`   | une vidéo posée dans `videos/` (`file=videos/clip.mp4`) | rien de spécial |
-
-Caméra dans OBS sur macOS :
-```sh
-open -a OBS --args --enable-media-stream
-```
-Sous Windows : ajouter `--enable-media-stream` à la cible du raccourci d'OBS.
-
-Avec la caméra virtuelle d'OBS, envoie dans la caméra virtuelle une scène qui **ne contient pas** cette page,
-sinon la page se filme en boucle.
+Ouvre l'adresse dans Chrome. La caméra demande `http://localhost` ou `https`, pas `file://`.
+Les vidéos posées dans `videos/` apparaissent dans le panneau (`src=file&file=videos/clip.mp4`) quand la page est servie en local.
+L'app Mac se recompile avec `launchers/build-mac.sh`.
 
 ## Paramètres d'URL
 
