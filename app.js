@@ -19,8 +19,8 @@ const inOBS = typeof window.obsstudio !== "undefined";
 const q = new URLSearchParams(location.search);
 if (inOBS || q.get("bg") === "transparent") document.documentElement.classList.add("obs");
 const cfg = {
-  src: q.get("src") || "tab",                    // tab | webcam | file
-  device: q.get("device") || "",                 // sous-chaîne du nom du périphérique
+  src: q.get("src") || (inOBS ? "webcam" : "tab"),   // tab | webcam | file (onglet impossible dans OBS)
+  device: q.get("device") ?? (inOBS ? "OBS" : ""),     // sous-chaîne du nom du périphérique
   file: q.get("file") || "",                     // chemin relatif, ex. videos/test.mp4
   mode: q.get("mode") || "composite",            // composite | overlay
   mirror: q.has("mirror") ? q.get("mirror") === "1" : null, // null = auto (miroir si webcam)

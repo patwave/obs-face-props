@@ -126,8 +126,8 @@ L'app Mac se recompile avec `launchers/build-mac.sh`.
 
 | Paramètre | Valeurs | Défaut |
 |-----------|---------|--------|
-| `src` | `tab` (onglet Chrome), `webcam`, `file` | `tab` |
-| `device` | partie du nom de la caméra | caméra par défaut |
+| `src` | `tab` (onglet Chrome), `webcam`, `file` | `tab` dans Chrome, `webcam` dans OBS |
+| `device` | partie du nom de la caméra | `OBS` (caméra virtuelle) dans OBS, caméra par défaut ailleurs |
 | `file` | chemin relatif de la vidéo | — |
 | `mode` | `composite` (vidéo + accessoires), `overlay` (accessoires seuls, fond transparent) | `composite` |
 | `mirror` | `1`, `0` | `1` pour une webcam |
