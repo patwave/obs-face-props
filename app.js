@@ -29,6 +29,7 @@ const cfg = {
   faces: Math.max(1, parseInt(q.get("faces") || "1", 10)),
   smooth: q.has("smooth") ? parseFloat(q.get("smooth")) : 0.5,
   ui: q.has("ui") ? q.get("ui") === "1" : !inOBS,
+  debug: q.get("debug") === "1",
 };
 
 const status = (msg) => { $("status").textContent = msg || ""; };
@@ -105,8 +106,19 @@ async function startSource() {
       await openCamera(cfg.device);
     }
   } catch (e) {
-    status("erreur source : " + e.message);
     console.error(e);
+    if (e.name === "NotAllowedError") {
+      status(inOBS
+        ? "caméra refusée : quitter OBS (⌘Q) puis le relancer avec  open -a OBS --args --enable-media-stream"
+        : "caméra refusée : autoriser la caméra pour ce site (icône à gauche de l'adresse) " +
+          "et pour Chrome dans Réglages Système → Confidentialité → Caméra");
+    } else if (e.name === "NotReadableError") {
+      status("caméra occupée ou illisible : une autre application la bloque peut-être");
+    } else if (e.name === "NotFoundError") {
+      status("aucune caméra trouvée");
+    } else {
+      status("erreur source : " + e.message);
+    }
   }
   applyMirror();
 }
@@ -196,7 +208,13 @@ function frame() {
 
   if (video.currentTime !== lastVideoTime) {
     lastVideoTime = video.currentTime;
-    faces = landmarker.detectForVideo(video, performance.now()).faceLandmarks || [];
+    try {
+      faces = landmarker.detectForVideo(video, performance.now()).faceLandmarks || [];
+    } catch (e) {
+      status("erreur détection : " + e.message);
+      console.error(e);
+      faces = [];
+    }
     smoothed.length = faces.length;   // oublie les visages disparus
   }
 
@@ -210,6 +228,24 @@ function frame() {
       drawProp(def, smooth(i, def.id, placeProp(def, pose)));
     }
   });
+
+  if (cfg.debug) drawDebug(W, H);
+}
+
+// Diagnostic (?debug=1) : points du visage, cadre de la vidéo, état de la détection.
+let fpsT = performance.now(), fpsN = 0, fps = 0;
+function drawDebug(W, H) {
+  fpsN++;
+  const now = performance.now();
+  if (now - fpsT > 1000) { fps = fpsN * 1000 / (now - fpsT); fpsN = 0; fpsT = now; }
+  ctx.save();
+  ctx.strokeStyle = "#0f0"; ctx.lineWidth = 4; ctx.strokeRect(2, 2, W - 4, H - 4);
+  ctx.fillStyle = "#0f0";
+  const r = Math.max(1.5, W / 600);
+  for (const lm of faces) for (const p of lm) ctx.fillRect(p.x * W - r, p.y * H - r, 2 * r, 2 * r);
+  ctx.restore();
+  status(`debug — vidéo ${W}×${H}, ${fps.toFixed(0)} img/s, visages : ${faces.length}, ` +
+    `accessoires : ${[...enabled].filter((id) => images[id]).join(",") || "aucun"}`);
 }
 
 // ---------- panneau ----------
@@ -234,6 +270,7 @@ function obsUrl() {
   if (cfg.audio) p.set("audio", "1");
   p.set("props", [...enabled].join(","));
   if (cfg.faces > 1) p.set("faces", cfg.faces);
+  if (cfg.debug) p.set("debug", "1");
   p.set("smooth", cfg.smooth);
   return u.toString();
 }

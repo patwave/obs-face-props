@@ -47,6 +47,7 @@ sinon la page se filme en boucle.
 | `smooth` | lissage de 0 à 0.95 | `0.5` |
 | `ui` | `1` = panneau visible | visible hors OBS |
 | `bg` | `transparent` = fond transparent hors OBS | transparent dans OBS |
+| `debug` | `1` = points du visage, nombre de visages, images/s | — |
 
 ## Ajouter un accessoire
 
