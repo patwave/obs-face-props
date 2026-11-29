@@ -8,7 +8,7 @@
   :root { --bg: #111; --panel: rgba(20,20,24,.92); --fg: #eee; --muted: #999; --accent: #ffb000; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--fg);
     font: 13px/1.4 system-ui, sans-serif; }
-  body.obs { background: transparent; }
+  html.obs, html.obs body { background: transparent; }
   video { display: none; }
   #stage { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   #stage.mirror { transform: scaleX(-1); }

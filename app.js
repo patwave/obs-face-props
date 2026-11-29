@@ -14,10 +14,10 @@ const LM = { eyeOuterA: 33, eyeOuterB: 263, cheekA: 234, cheekB: 454 };
 const $ = (id) => document.getElementById(id);
 const video = $("video"), canvas = $("stage"), ctx = canvas.getContext("2d");
 const inOBS = typeof window.obsstudio !== "undefined";
-if (inOBS) document.body.classList.add("obs");
 
 // ---------- paramètres (URL) ----------
 const q = new URLSearchParams(location.search);
+if (inOBS || q.get("bg") === "transparent") document.documentElement.classList.add("obs");
 const cfg = {
   src: q.get("src") || "webcam",                 // webcam | file
   device: q.get("device") || "",                 // sous-chaîne du nom du périphérique
