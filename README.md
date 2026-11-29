@@ -49,6 +49,23 @@ et Face Props pose les accessoires dessus.
   (*Paramètres → Système → Écran → Graphiques*, les deux en « Hautes performances »), ou désactive
   *Utiliser l'accélération graphique* dans les paramètres de Chrome et relance Chrome.
 
+## Utilisation tout dans OBS (vidéo d'une source Navigateur)
+
+Si la vidéo vient d'une source Navigateur d'OBS (connexion au site via *Interagir*) :
+
+1. Lance OBS avec le **lanceur** (voir plus bas, « Lancer OBS avec la caméra autorisée »).
+2. Scène **Entrée** : *+ → Navigateur* « Site », avec l'URL de la vidéo, en 1920 × 1080. Décoche « Arrêter la source quand elle n'est pas visible ».
+   Lance la vidéo via clic droit → *Interagir*.
+3. *Commandes* → ⚙ à côté de « Démarrer la caméra virtuelle » → *Scène* → **Entrée** → **Démarrer la caméra virtuelle**.
+4. Scène **Direct** :
+   - *+ → Navigateur* → **Ajouter une source existante** → « Site ». La vidéo s'affiche ainsi en pleine qualité.
+   - *+ → Navigateur* « Lunettes », **au-dessus** de « Site », avec l'URL
+     `https://patwave.github.io/obs-face-props/?mode=overlay`, en 1920 × 1080.
+   - Les deux sources doivent avoir la même taille et la même position : clic droit → *Transformer → Adapter à l'écran* sur chacune.
+
+La caméra virtuelle ne sert qu'à la détection du visage. L'image diffusée vient directement de « Site », sans perte de qualité ni saccade.
+Dans OBS, Face Props lit automatiquement la caméra virtuelle, sans effet miroir.
+
 ## Utilisation avec une webcam (source Navigateur OBS)
 
 Ce mode ne sert que si l'entrée est une caméra : une webcam ou la caméra virtuelle d'OBS.
@@ -136,6 +153,7 @@ L'app Mac se recompile avec `launchers/build-mac.sh`.
 | `faces` | nombre de visages suivis | `1` |
 | `smooth` | lissage de 0 à 0.95 | `0.5` |
 | `ui` | `1` = panneau visible | visible hors OBS |
+| `detect` | détections max par seconde (baisser si OBS rame) | `30` |
 | `bg` | `transparent` = fond transparent hors OBS | transparent dans OBS |
 | `debug` | `1` = points du visage, nombre de visages, images/s | — |
 

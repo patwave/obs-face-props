@@ -31,6 +31,7 @@ const cfg = {
   smooth: q.has("smooth") ? parseFloat(q.get("smooth")) : 0.5,
   ui: q.has("ui") ? q.get("ui") === "1" : !inOBS,
   debug: q.get("debug") === "1",
+  detectFps: Math.max(1, parseFloat(q.get("detect") || "30")),   // détections max par seconde
 };
 
 const status = (msg) => { $("status").textContent = msg || ""; };
@@ -73,7 +74,7 @@ async function openCamera(name) {
     throw new Error("caméra indisponible : servir la page en http://localhost ou https" +
       (inOBS ? ", et lancer OBS avec --enable-media-stream" : ""));
   }
-  const hd = { width: { ideal: 1280 }, height: { ideal: 720 } };
+  const hd = { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } };
   // Premier accès sans contrainte : nécessaire pour obtenir les noms des périphériques.
   let stream = await navigator.mediaDevices.getUserMedia({ video: hd });
   if (name) {
@@ -246,6 +247,7 @@ function drawProp(def, t) {
 
 // ---------- boucle ----------
 let lastVideoTime = -1;
+let nextDetect = 0, detectMs = 0;
 let faces = [];
 
 function frame() {
@@ -264,10 +266,17 @@ function render() {
   const W = video.videoWidth, H = video.videoHeight;
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
 
-  if (video.currentTime !== lastVideoTime) {
+  // La détection est synchrone et bloque l'affichage : on la limite pour qu'elle prenne
+  // au plus la moitié du temps, la vidéo et les accessoires restent fluides entre deux détections.
+  const now = performance.now();
+  if (video.currentTime !== lastVideoTime && now >= nextDetect) {
     lastVideoTime = video.currentTime;
+    const t0 = performance.now();
     try {
-      faces = landmarker.detectForVideo(video, performance.now()).faceLandmarks || [];
+      faces = landmarker.detectForVideo(video, t0).faceLandmarks || [];
+      const dt = performance.now() - t0;
+      detectMs = detectMs ? detectMs * 0.9 + dt * 0.1 : dt;
+      nextDetect = t0 + Math.max(1000 / cfg.detectFps, 2 * detectMs);
     } catch (e) {
       status("erreur détection : " + e.message);
       console.error(e);
@@ -302,7 +311,7 @@ function drawDebug(W, H) {
   const r = Math.max(1.5, W / 600);
   for (const lm of faces) for (const p of lm) ctx.fillRect(p.x * W - r, p.y * H - r, 2 * r, 2 * r);
   ctx.restore();
-  status(`debug — vidéo ${W}×${H}, ${fps.toFixed(0)} img/s, visages : ${faces.length}, ` +
+  status(`debug — vidéo ${W}×${H}, ${fps.toFixed(0)} img/s, détection ${detectMs.toFixed(0)} ms, visages : ${faces.length}, ` +
     `accessoires : ${[...enabled].filter((id) => images[id]).join(",") || "aucun"}`);
 }
 
