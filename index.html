@@ -15,6 +15,10 @@
   #status { position: fixed; left: 8px; bottom: 8px; padding: 4px 8px; border-radius: 4px;
     background: rgba(0,0,0,.6); color: var(--accent); pointer-events: none; }
   #status:empty { display: none; }
+  #tabPrompt { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    font: 600 18px system-ui, sans-serif; padding: 14px 22px; border-radius: 8px; border: 0;
+    background: var(--accent); color: #111; cursor: pointer; }
+  #tabPrompt[hidden] { display: none; }
   #panel { position: fixed; top: 8px; right: 8px; width: 290px; max-height: calc(100% - 16px); overflow: auto;
     background: var(--panel); border: 1px solid #333; border-radius: 6px; padding: 10px 12px; box-sizing: border-box; }
   #panel[hidden] { display: none; }
@@ -31,15 +35,21 @@
 <video id="video" playsinline muted loop></video>
 <canvas id="stage"></canvas>
 <div id="status"></div>
+<button type="button" id="tabPrompt" class="pickTab" hidden>Choisir l'onglet de la vidéo…</button>
 
 <div id="panel" hidden>
   <h1>Face Props <small style="display:inline">— touche H pour masquer</small></h1>
 
   <label for="src">Source</label>
   <select id="src">
+    <option value="tab">Onglet du navigateur (vidéo qui joue dans Chrome)</option>
     <option value="webcam">Caméra (webcam, caméra virtuelle OBS…)</option>
     <option value="file">Fichier vidéo</option>
   </select>
+
+  <div id="tabBox">
+    <button type="button" class="pickTab" style="margin-top:6px;width:100%">Choisir un onglet…</button>
+  </div>
 
   <div id="camBox">
     <label for="device">Périphérique</label>

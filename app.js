@@ -19,7 +19,7 @@ const inOBS = typeof window.obsstudio !== "undefined";
 const q = new URLSearchParams(location.search);
 if (inOBS || q.get("bg") === "transparent") document.documentElement.classList.add("obs");
 const cfg = {
-  src: q.get("src") || "webcam",                 // webcam | file
+  src: q.get("src") || "tab",                    // tab | webcam | file
   device: q.get("device") || "",                 // sous-chaîne du nom du périphérique
   file: q.get("file") || "",                     // chemin relatif, ex. videos/test.mp4
   mode: q.get("mode") || "composite",            // composite | overlay
@@ -60,6 +60,7 @@ function stopSource() {
   video.pause();
   video.srcObject = null;
   video.removeAttribute("src");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
 
 async function listCameras() {
@@ -95,11 +96,54 @@ async function openFile(url) {
   await video.play().catch(() => { video.muted = true; return video.play(); });
 }
 
+// Partage d'onglet : Chrome exige un clic de l'utilisateur, donc pas de démarrage automatique.
+async function openTab() {
+  if (!navigator.mediaDevices?.getDisplayMedia) {
+    throw new Error("partage d'onglet indisponible ici : ouvrir cette page dans Chrome (pas dans OBS)");
+  }
+  const stream = await navigator.mediaDevices.getDisplayMedia({
+    video: { displaySurface: "browser", frameRate: { ideal: 30 } },
+    audio: false,
+    preferCurrentTab: false,
+    selfBrowserSurface: "exclude",
+    surfaceSwitching: "include",
+  });
+  stopSource();
+  currentStream = stream;
+  stream.getVideoTracks()[0].addEventListener("ended", () => {
+    if (currentStream !== stream) return;
+    stopSource();
+    showTabPrompt();
+    status("partage d'onglet arrêté");
+  });
+  video.srcObject = stream;
+  video.muted = true;
+  await video.play();
+}
+
+function showTabPrompt() { $("tabPrompt").hidden = cfg.src !== "tab" || !!currentStream; }
+
+async function pickTab() {
+  try {
+    await openTab();
+    status("");
+  } catch (e) {
+    console.error(e);
+    status(e.name === "NotAllowedError" ? "partage annulé" : "erreur partage : " + e.message);
+  }
+  showTabPrompt();
+  applyMirror();
+}
+document.querySelectorAll(".pickTab").forEach((b) => b.addEventListener("click", pickTab));
+
 async function startSource() {
   stopSource();
   status("");
+  showTabPrompt();
   try {
-    if (cfg.src === "file") {
+    if (cfg.src === "tab") {
+      // attend le clic sur « Choisir un onglet »
+    } else if (cfg.src === "file") {
       if (!cfg.file) { status("choisir une vidéo"); return; }
       await openFile(cfg.file);
     } else {
@@ -202,6 +246,16 @@ let faces = [];
 
 function frame() {
   requestAnimationFrame(frame);
+  render();
+}
+
+// Horloge de secours : Chrome suspend requestAnimationFrame quand l'onglet est caché
+// (par ex. quand on regarde l'onglet de la vidéo). Un Worker n'est pas suspendu.
+const backupClock = new Worker(URL.createObjectURL(
+  new Blob(["setInterval(() => postMessage(0), 33)"], { type: "text/javascript" })));
+backupClock.onmessage = () => { if (document.hidden) render(); };
+
+function render() {
   if (!landmarker || video.readyState < 2 || !video.videoWidth) return;
   const W = video.videoWidth, H = video.videoHeight;
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
@@ -283,6 +337,7 @@ async function initPanel() {
   const refresh = () => {
     $("camBox").hidden = cfg.src !== "webcam";
     $("fileBox").hidden = cfg.src !== "file";
+    $("tabBox").hidden = cfg.src !== "tab";
     $("mirror").checked = cfg.mirror === null ? cfg.src === "webcam" : cfg.mirror;
     $("smoothVal").textContent = cfg.smooth.toFixed(2);
     $("url").value = obsUrl();
@@ -314,7 +369,7 @@ async function initPanel() {
     for (const d of await listCameras().catch(() => [])) if (d.label) sel.add(new Option(d.label, d.label));
     sel.value = [...sel.options].some((o) => o.value === cfg.device) ? cfg.device : "";
   };
-  await fillCameras();
+  fillCameras();   // sans attendre : enumerateDevices peut tarder
   navigator.mediaDevices?.addEventListener?.("devicechange", fillCameras);
 
   $("src").onchange = async (e) => { cfg.src = e.target.value; cfg.mirror = null; refresh(); await startSource(); fillCameras(); };

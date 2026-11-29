@@ -4,9 +4,35 @@ Des lunettes, un chapeau ou d'autres accessoires qui suivent le visage, sous for
 La détection du visage (MediaPipe Face Landmarker) tourne dans la page, sans plugin OBS.
 La page charge MediaPipe et son modèle depuis Internet au démarrage.
 
-## Utilisation : rien à installer
-
 La page est en ligne : **https://patwave.github.io/obs-face-props/**
+
+## Utilisation avec une vidéo qui joue dans Chrome (recommandé)
+
+Rien à installer, aucune option de lancement : la vidéo est lue dans ton Chrome habituel, avec tes cookies et tes comptes,
+et Face Props pose les accessoires dessus.
+
+1. Dans Chrome, ouvre la vidéo dans un onglet (YouTube, Twitch, un site…) et lance la lecture.
+2. Ouvre une **nouvelle fenêtre** Chrome (⌘N / Ctrl+N) et va sur https://patwave.github.io/obs-face-props/
+3. Clique sur **« Choisir l'onglet de la vidéo… »**, sélectionne l'onglet de la vidéo → **Partager**.
+   Tu vois la vidéo avec les accessoires.
+4. Appuie sur **H** pour masquer le panneau.
+5. Dans OBS : *Sources → + → Capture de fenêtre* → la fenêtre Face Props. Recadre la barre d'adresse avec
+   Alt + glisser le bord de la source.
+   Pour supprimer la barre d'adresse : menu Chrome ⋮ → *Caster, enregistrer et partager* → *Installer la page en tant qu'application*.
+   Face Props s'ouvre alors dans sa propre fenêtre, sans barre d'adresse.
+
+À savoir :
+- **La fenêtre Face Props doit rester visible** à l'écran, ni réduite ni entièrement recouverte, sinon OBS capture une image figée.
+  L'onglet de la vidéo peut être derrière.
+- Chrome affiche un bandeau « partage de cet onglet » sur l'onglet de la vidéo. Il ne figure pas dans l'image de Face Props.
+- **Le son** reste celui de l'onglet vidéo : dans OBS, ajoute *Capture audio d'application* → Chrome
+  (ou utilise l'audio du bureau).
+- Si la vidéo change de taille ou passe en plein écran, Face Props suit automatiquement.
+- Pour arrêter : bouton *Arrêter le partage* de Chrome. Le bouton « Choisir l'onglet » réapparaît.
+
+## Utilisation avec une webcam (source Navigateur OBS)
+
+Ce mode ne sert que si l'entrée est une caméra : une webcam ou la caméra virtuelle d'OBS.
 
 ### 1. Lancer OBS avec la caméra autorisée
 
@@ -81,7 +107,7 @@ L'app Mac se recompile avec `launchers/build-mac.sh`.
 
 | Paramètre | Valeurs | Défaut |
 |-----------|---------|--------|
-| `src` | `webcam`, `file` | `webcam` |
+| `src` | `tab` (onglet Chrome), `webcam`, `file` | `tab` |
 | `device` | partie du nom de la caméra | caméra par défaut |
 | `file` | chemin relatif de la vidéo | — |
 | `mode` | `composite` (vidéo + accessoires), `overlay` (accessoires seuls, fond transparent) | `composite` |
