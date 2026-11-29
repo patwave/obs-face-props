@@ -30,6 +30,25 @@ et Face Props pose les accessoires dessus.
 - Si la vidéo change de taille ou passe en plein écran, Face Props suit automatiquement.
 - Pour arrêter : bouton *Arrêter le partage* de Chrome. Le bouton « Choisir l'onglet » réapparaît.
 
+### Capturer la fenêtre Face Props dans OBS
+
+**Mac**
+- Utilise *+ → **Capture d'écran macOS*** → *Méthode : Capture de fenêtre* → *Application : Google Chrome*
+  (ou « Face Props » si installée en application), puis la fenêtre « Face Props ». L'ancienne « Capture de fenêtre » liste mal les fenêtres.
+- Fenêtre absente de la liste : elle est en plein écran (bouton vert, autre bureau), réduite, ou sur un autre bureau (Spaces).
+  Ferme et rouvre les propriétés de la source pour rafraîchir la liste.
+- OBS doit être autorisé dans *Réglages Système → Confidentialité et sécurité → Enregistrement de l'écran et audio du système*
+  (relancer OBS après l'avoir coché).
+- En dernier recours : *Méthode : Capture d'écran*, puis recadrer sur la fenêtre.
+
+**Windows**
+- *+ → **Capture de fenêtre*** → fenêtre `[chrome.exe]: Face Props - Google Chrome`.
+- **Méthode de capture : « Windows 10 (1903 et ultérieur) »**. Avec « BitBlt », Chrome apparaît souvent tout noir.
+- Fenêtre absente de la liste : elle est réduite. Restaure-la, puis rouvre les propriétés de la source.
+- Toujours noir : sur un portable à deux cartes graphiques, mets OBS et Chrome sur la même carte
+  (*Paramètres → Système → Écran → Graphiques*, les deux en « Hautes performances »), ou désactive
+  *Utiliser l'accélération graphique* dans les paramètres de Chrome et relance Chrome.
+
 ## Utilisation avec une webcam (source Navigateur OBS)
 
 Ce mode ne sert que si l'entrée est une caméra : une webcam ou la caméra virtuelle d'OBS.
