@@ -130,7 +130,7 @@ L'app Mac se recompile avec `launchers/build-mac.sh`.
 | `device` | partie du nom de la caméra | `OBS` (caméra virtuelle) dans OBS, caméra par défaut ailleurs |
 | `file` | chemin relatif de la vidéo | — |
 | `mode` | `composite` (vidéo + accessoires), `overlay` (accessoires seuls, fond transparent) | `composite` |
-| `mirror` | `1`, `0` | `1` pour une webcam |
+| `mirror` | `1`, `0` | `1` pour une vraie webcam, `0` pour la caméra virtuelle OBS, un onglet ou un fichier |
 | `audio` | `1` = son de la vidéo | coupé |
 | `props` | ids séparés par des virgules | tous |
 | `faces` | nombre de visages suivis | `1` |

@@ -168,8 +168,11 @@ async function startSource() {
   applyMirror();
 }
 
+// Miroir automatique : seulement pour une vraie webcam (pas la caméra virtuelle d'OBS, ni un onglet, ni un fichier).
+const autoMirror = () => cfg.src === "webcam" && !/obs/i.test(cfg.device);
+
 function applyMirror() {
-  const m = cfg.mirror === null ? cfg.src === "webcam" : cfg.mirror;
+  const m = cfg.mirror === null ? autoMirror() : cfg.mirror;
   canvas.classList.toggle("mirror", m);
 }
 
@@ -339,7 +342,7 @@ async function initPanel() {
     $("camBox").hidden = cfg.src !== "webcam";
     $("fileBox").hidden = cfg.src !== "file";
     $("tabBox").hidden = cfg.src !== "tab";
-    $("mirror").checked = cfg.mirror === null ? cfg.src === "webcam" : cfg.mirror;
+    $("mirror").checked = cfg.mirror === null ? autoMirror() : cfg.mirror;
     $("smoothVal").textContent = cfg.smooth.toFixed(2);
     $("url").value = obsUrl();
   };
