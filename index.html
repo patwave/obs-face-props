@@ -85,6 +85,7 @@
   <small>Dans OBS, la page démarre panneau masqué. Taille de la source = résolution de la vidéo.</small>
 </div>
 
-<script type="module" src="app.js"></script>
+<!-- chargé avec un paramètre unique pour contourner le cache (OBS garde sinon l'ancienne version) -->
+<script type="module">import("./app.js?t=" + Date.now());</script>
 </body>
 </html>

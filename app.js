@@ -19,7 +19,8 @@ const inOBS = typeof window.obsstudio !== "undefined";
 const q = new URLSearchParams(location.search);
 if (inOBS || q.get("bg") === "transparent") document.documentElement.classList.add("obs");
 const cfg = {
-  src: q.get("src") || (inOBS ? "webcam" : "tab"),   // tab | webcam | file (onglet impossible dans OBS)
+  // Le partage d'onglet est impossible dans OBS : on y lit toujours une caméra (par défaut la caméra virtuelle).
+  src: inOBS && (q.get("src") || "tab") === "tab" ? "webcam" : (q.get("src") || "tab"),   // tab | webcam | file
   device: q.get("device") ?? (inOBS ? "OBS" : ""),     // sous-chaîne du nom du périphérique
   file: q.get("file") || "",                     // chemin relatif, ex. videos/test.mp4
   mode: q.get("mode") || "composite",            // composite | overlay
